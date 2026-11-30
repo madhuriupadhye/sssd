@@ -250,6 +250,9 @@ def add_nisobject(session_multihost, request):
         session_multihost.master[0].run_command(start_nfs)
     except subprocess.CalledProcessError:
         pytest.fail("Unable to start nfs server")
+    # Ensure exports are published before the client tries to mount.
+    session_multihost.master[0].run_command('exportfs -ra', raiseonerr=False)
+    time.sleep(2)
     ad = ADOperations(session_multihost.ad[0])
     ret = ad.add_map(request.param, nfs_server)
     assert ret == 'Success'

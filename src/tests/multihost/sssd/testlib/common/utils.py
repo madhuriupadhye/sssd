@@ -1765,7 +1765,10 @@ nisMapEntry: auto.idmtest""") % (basedn, basedn, basedn, basedn,
         """ Add a nisobject to auto.direct map """
         entrydn = 'cn=%s,nisMapName=%s,ou=automount,%s' % (key, mapname,
                                                            basedn)
-        nismapentry = '-fstype=nfs,rw %s:%s' % (nfs_server, server_path)
+        # Pin NFSv3 + AUTH_SYS so FIPS clients do not negotiate NFSv4.1 and
+        # fail the mount while automount maps still look correct.
+        nismapentry = '-fstype=nfs,rw,vers=3,sec=sys %s:%s' % (
+            nfs_server, server_path)
         attr = {
             'objectclass': [b'top', b'nisObject'],
             'cn': key.encode('utf-8'),
@@ -2189,7 +2192,8 @@ class ADOperations(object):  # pylint: disable=useless-object-inheritance
     def add_map(self, name, nfs_server):
         """ Add a nisobject to auto.direct map """
         entrydn = f'cn=auto.direct,ou=automount,{self.ad_basedn}'
-        nismapentry = f'-fstype=nfs,rw {nfs_server}:{name}'
+        # Pin NFSv3 + AUTH_SYS for FIPS / RHEL10 clients (avoid NFSv4.1 default).
+        nismapentry = f'-fstype=nfs,rw,vers=3,sec=sys {nfs_server}:{name}'
 
         add_map = f"powershell.exe -inputformat none -noprofile '" \
                   f"New-ADObject -Name \"{name}\" -Path \"" \

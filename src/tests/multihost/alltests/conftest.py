@@ -338,6 +338,8 @@ def add_nisobject(session_multihost, request):
         session_multihost.master[0].run_command(start_nfs)
     except subprocess.CalledProcessError:
         pytest.fail("Unable to start nfs server")
+    session_multihost.master[0].run_command('exportfs -ra', raiseonerr=False)
+    time.sleep(2)
     ldap_inst = LdapOperations.for_ds_host(session_multihost.master[0],
                                          ds_rootdn, ds_rootpw)
     ds_suffix = 'dc=example,dc=test'

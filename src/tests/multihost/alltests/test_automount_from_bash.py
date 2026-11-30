@@ -164,49 +164,49 @@ def create_users(multihost, request):
     user_info = {'cn': '/proj1'.encode('utf-8'),
                  'objectClass': ['nisObject'.encode('utf-8'),
                                  'top'.encode('utf-8')],
-                 'nisMapEntry': f'-fstype=nfs,rw {master_server}:/export/project1'.encode('utf-8'),
+                 'nisMapEntry': f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/project1'.encode('utf-8'),
                  'nisMapName': 'auto.direct'.encode('utf-8')}
     ldap_inst.add_entry(user_info, user_dn)
     user_dn = f'cn=/proj2,nisMapName=auto.direct,ou=mount,{ds_suffix}'
     user_info = {'cn': '/proj2'.encode('utf-8'),
                  'objectClass': ['nisObject'.encode('utf-8'),
                                  'top'.encode('utf-8')],
-                 'nisMapEntry': f'-fstype=nfs,rw {master_server}:/export/project2'.encode('utf-8'),
+                 'nisMapEntry': f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/project2'.encode('utf-8'),
                  'nisMapName': 'auto.direct'.encode('utf-8')}
     ldap_inst.add_entry(user_info, user_dn)
     user_dn = f'cn=/folder1/folder2/projects,nisMapName=auto.direct,ou=mount,{ds_suffix}'
     user_info = {'cn': '/folder1/folder2/projects'.encode('utf-8'),
                  'objectClass': ['nisObject'.encode('utf-8'),
                                  'top'.encode('utf-8')],
-                 'nisMapEntry': f'-fstype=nfs,rw {master_server}:/export/projects'.encode('utf-8'),
+                 'nisMapEntry': f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/projects'.encode('utf-8'),
                  'nisMapName': 'auto.direct'.encode('utf-8')}
     ldap_inst.add_entry(user_info, user_dn)
     user_dn = f'cn=/directtest,nisMapName=auto.direct,ou=mount,{ds_suffix}'
     user_info = {'cn': '/directtest'.encode('utf-8'),
                  'objectClass': ['nisObject'.encode('utf-8'),
                                  'top'.encode('utf-8')],
-                 'nisMapEntry': f'-fstype=nfs,rw {master_server}:/export/directtest1'.encode('utf-8'),
+                 'nisMapEntry': f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/directtest1'.encode('utf-8'),
                  'nisMapName': 'auto.direct'.encode('utf-8')}
     ldap_inst.add_entry(user_info, user_dn)
     user_dn = f'cn=key1,nisMapName=auto.share1,ou=mount,{ds_suffix}'
     user_info = {'cn': 'key1'.encode('utf-8'),
                  'objectClass': ['nisObject'.encode('utf-8'),
                                  'top'.encode('utf-8')],
-                 'nisMapEntry': f'-fstype=nfs,rw {master_server}:/export/shared1/key1'.encode('utf-8'),
+                 'nisMapEntry': f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/shared1/key1'.encode('utf-8'),
                  'nisMapName': 'auto.share1'.encode('utf-8')}
     ldap_inst.add_entry(user_info, user_dn)
     user_dn = f'cn=key2,nisMapName=auto.share1,ou=mount,{ds_suffix}'
     user_info = {'cn': 'key2'.encode('utf-8'),
                  'objectClass': ['nisObject'.encode('utf-8'),
                                  'top'.encode('utf-8')],
-                 'nisMapEntry': f'-fstype=nfs,rw {master_server}:/export/shared1/key2'.encode('utf-8'),
+                 'nisMapEntry': f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/shared1/key2'.encode('utf-8'),
                  'nisMapName': 'auto.share1'.encode('utf-8')}
     ldap_inst.add_entry(user_info, user_dn)
     user_dn = f'cn=key1,nisMapName=auto.share2,ou=mount,{ds_suffix}'
     user_info = {'cn': 'key1'.encode('utf-8'),
                  'objectClass': ['nisObject'.encode('utf-8'),
                                  'top'.encode('utf-8')],
-                 'nisMapEntry': f'-fstype=nfs,rw {master_server}:/export/shared2/key1'.encode('utf-8'),
+                 'nisMapEntry': f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/shared2/key1'.encode('utf-8'),
                  'nisMapName': 'auto.share2'.encode('utf-8')}
     ldap_inst.add_entry(user_info, user_dn)
     user_dn = f'nisMapName=auto.home,ou=mount,{ds_suffix}'
@@ -218,7 +218,7 @@ def create_users(multihost, request):
     user_info = {'cn': '/'.encode('utf-8'),
                  'objectClass': ['nisObject'.encode('utf-8'),
                                  'top'.encode('utf-8')],
-                 'nisMapEntry': f'-fstype=nfs,rw {master_server}:/export/home/&'.encode('utf-8'),
+                 'nisMapEntry': f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/home/&'.encode('utf-8'),
                  'nisMapName': 'auto.home'.encode('utf-8')}
     ldap_inst.add_entry(user_info, user_dn)
     file_location_cpp = '/script/a1.cpp'
@@ -592,7 +592,7 @@ class TestAutoFs(object):
         ldap_inst = LdapOperations.for_ds_host(multihost.master[0],
                                             ds_rootdn, ds_rootpw)
         modify_gid = [(ldap.MOD_REPLACE, 'nisMapEntry',
-                       f'-fstype=nfs,rw {master_server}:/export/projects_new'.encode('utf-8'))]
+                       f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/projects_new'.encode('utf-8'))]
         ldap_inst.modify_ldap(f'cn=/folder1/folder2/projects,nisMapName=auto.direct,ou=mount,{ds_suffix}', modify_gid)
         time.sleep(40)
         clear_only_domain_log(multihost)
@@ -613,7 +613,7 @@ class TestAutoFs(object):
         assert f"{master_server}:/export/projects_new" in cmd.stdout_text
         find_logs(multihost, log_sssd, f"Searching for automount map entries with base [ou=mount,{ds_suffix}]")
         modify_gid = [(ldap.MOD_REPLACE, 'nisMapEntry',
-                       f'-fstype=nfs,rw {master_server}:/export/projects'.encode('utf-8'))]
+                       f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/projects'.encode('utf-8'))]
         ldap_inst.modify_ldap(f'cn=/folder1/folder2/projects,nisMapName=auto.direct,ou=mount,{ds_suffix}', modify_gid)
 
     @staticmethod
@@ -676,7 +676,7 @@ class TestAutoFs(object):
         user_info = {'cn': '/folder1/folder2/projects'.encode('utf-8'),
                      'objectClass': ['nisObject'.encode('utf-8'),
                                      'top'.encode('utf-8')],
-                     'nisMapEntry':f'-fstype=nfs,rw {master_server}:/export/projects'.encode('utf-8'),
+                     'nisMapEntry':f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/projects'.encode('utf-8'),
                      'nisMapName': 'auto.direct'.encode('utf-8')}
         ldap_inst.add_entry(user_info, user_dn)
 
@@ -745,7 +745,7 @@ class TestAutoFs(object):
         user_info = {'cn':'key1'.encode('utf-8'),
                      'objectClass': ['nisObject'.encode('utf-8'),
                                      'top'.encode('utf-8')],
-                     'nisMapEntry':f'-fstype=nfs,rw {master_server}:/export/shared3/key1'.encode('utf-8'),
+                     'nisMapEntry':f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/shared3/key1'.encode('utf-8'),
                      'nisMapName': 'auto.share3'.encode('utf-8')}
         ldap_inst.add_entry(user_info, user_dn)
         client.run_command("service autofs restart")
@@ -824,7 +824,7 @@ class TestAutoFs(object):
         client.run_command("automount -m")
         # Modify a direct map
         modify_gid = [(ldap.MOD_REPLACE, 'nisMapEntry',
-                       f'-fstype=nfs,rw {master_server}:/export/projects_old'.encode('utf-8'))]
+                       f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/projects_old'.encode('utf-8'))]
         ldap_inst.modify_ldap(f'cn=/folder1/folder2/projects,nisMapName=auto.direct,ou=mount,{ds_suffix}', modify_gid)
         clear_only_domain_log(multihost)
         client.run_command("sss_cache -a auto.direct --debug 10 2> /tmp/cache_debugout")
@@ -844,7 +844,7 @@ class TestAutoFs(object):
         time.sleep(2)
         find_logs(multihost, log_sssd, f"{master_server}:/export/projects_old")
         modify_gid = [(ldap.MOD_REPLACE, 'nisMapEntry',
-                       f'-fstype=nfs,rw {master_server}:/export/shared1/key_new'.encode('utf-8'))]
+                       f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/shared1/key_new'.encode('utf-8'))]
         ldap_inst.modify_ldap(f'cn=key1,nisMapName=auto.share1,ou=mount,{ds_suffix}', modify_gid)
         clear_only_domain_log(multihost)
         client.run_command("sss_cache -a auto.share1 --domain=example1 --debug 10 2> /tmp/cache_debugout")
@@ -900,7 +900,7 @@ class TestAutoFs(object):
                            'largepathfolder4/largepathfolder5/largepathfolder6/largepathfolder7/'
                            'largepathfolder8/largepathfolder9/largepathfolder10/largepathfolder11/'
                            'largepathfolder12/largepathfolder13/largepathfolders'.encode('utf-8'),
-                     'nisMapEntry': f'-fstype=nfs,rw {master_server}:/export/largepathfolder'.encode('utf-8')}
+                     'nisMapEntry': f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/largepathfolder'.encode('utf-8')}
         ldap_inst.add_entry(user_info, user_dn)
         client.run_command("service autofs restart")
         tools.clear_sssd_cache()
@@ -952,7 +952,7 @@ class TestAutoFs(object):
                                          'top'.encode('utf-8')],
                          'cn': f'testkey{i}'.encode('utf-8'),
                          'nisMapName': 'auto.share'.encode('utf-8'),
-                         'nisMapEntry': f'-fstype=nfs,rw {master_server}:/export/foo/testkey{i}'.encode('utf-8')}
+                         'nisMapEntry': f'-fstype=nfs,rw,vers=3,sec=sys {master_server}:/export/foo/testkey{i}'.encode('utf-8')}
             ldap_inst.add_entry(user_info, user_dn)
         dumpmap_fixed_val = "automount - -dumpmaps | wc - l"
         for i in range(1, 11):
