@@ -34,6 +34,50 @@ def pytest_configure():
     pytest.num_clients = 1
     pytest.num_others = 0
 
+
+def _client_can_reach_tcp(client, host, port, timeout=5):
+    """Return True if client can open a TCP connection to host:port."""
+    # bash /dev/tcp avoids depending on nc/nmap being installed on the client
+    cmd = f"timeout {timeout} bash -c ': >/dev/tcp/{host}/{port}'"
+    return client.run_command(cmd, raiseonerr=False).returncode == 0
+
+
+@pytest.fixture(scope='session', autouse=True)
+def require_master_reachable_from_client(session_multihost):
+    """Skip alltests when the client cannot reach the LDAP master.
+
+    Multiarch Signoff runs the client on Beaker and masters on AWS. When the
+    master only has a private VPC address, LDAP connects time out and nearly
+    every case fails with SSSD offline / getent errors. Fail fast with skip.
+    """
+    if not getattr(session_multihost, 'master', None) or not session_multihost.master:
+        return
+    if not getattr(session_multihost, 'client', None) or not session_multihost.client:
+        return
+
+    client = session_multihost.client[0]
+    master = session_multihost.master[0]
+    targets = []
+    for host in (getattr(master, 'ip', None),
+                 getattr(master, 'sys_hostname', None),
+                 getattr(master, 'external_hostname', None)):
+        if host and host not in targets:
+            targets.append(host)
+
+    ports = (389, 636)
+    for host in targets:
+        for port in ports:
+            if _client_can_reach_tcp(client, host, port):
+                return
+
+    pytest.skip(
+        "LDAP master unreachable from client "
+        f"(tried hosts={targets!r} ports={list(ports)}); "
+        "likely multiarch private-IP topology without a route from the "
+        "Beaker client to the AWS VPC"
+    )
+
+
 # ==================== Function Scoped Fixtures ==============
 
 
@@ -615,7 +659,8 @@ def timed_sudoers(session_multihost, request):
 
 
 @pytest.fixture(scope='class')
-def setupds(session_multihost, request):
+def setupds(session_multihost, require_master_reachable_from_client, request):
+    # pylint: disable=unused-argument
     """ Setup Directory Server """
     server_list = [session_multihost.master[0].sys_hostname]
     pki_inst = PkiTools()
